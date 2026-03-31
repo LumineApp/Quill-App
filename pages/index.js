@@ -230,6 +230,27 @@ export default function Home() {
     if (error) { alert(error.message) } else { setView("app"); bootConv() }
   }
 
+  async function joinWaitlist() {
+    if (!waitlistEmail.trim() || !waitlistEmail.includes('@')) return
+    setWaitlistStatus('loading')
+    try {
+      const res = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: waitlistEmail })
+      })
+      const data = await res.json()
+      if (data.success) {
+        setWaitlistStatus('success')
+        setWaitlistEmail('')
+      } else {
+        setWaitlistStatus('error')
+      }
+    } catch {
+      setWaitlistStatus('error')
+    }
+  }
+
   async function signOut() {
     await supabase.auth.signOut()
     setView('landing')
@@ -380,6 +401,34 @@ export default function Home() {
             <button style={s.btnEmail} onClick={() => setView('login')}>Sign up with email</button>
             <p style={s.heroFine}>Free to start — no credit card required</p>
           </div>
+
+          {waitlistStatus === 'success' ? (
+            <div style={{ marginTop: 32, padding: '16px 24px', background: 'var(--accent-soft)', border: '1px solid var(--accent-border)', borderRadius: 10, maxWidth: 380, textAlign: 'center' }}>
+              <p style={{ fontSize: 14, color: 'var(--accent)', lineHeight: 1.6 }}>You're on the list. Check your inbox for a note from us.</p>
+            </div>
+          ) : (
+            <div style={{ marginTop: 32, maxWidth: 380, width: '100%' }}>
+              <p style={{ fontSize: 13, color: 'var(--ink-muted)', marginBottom: 10, textAlign: 'center' }}>Not ready to sign up? Join the waitlist.</p>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  type="email"
+                  placeholder="your@email.com"
+                  value={waitlistEmail}
+                  onChange={e => setWaitlistEmail(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && joinWaitlist()}
+                  style={{ flex: 1, padding: '10px 14px', background: 'var(--paper)', border: '1px solid var(--rule)', borderRadius: 8, fontSize: 14, color: 'var(--ink)', outline: 'none', fontFamily: 'DM Sans, sans-serif' }}
+                />
+                <button
+                  onClick={joinWaitlist}
+                  disabled={waitlistStatus === 'loading'}
+                  style={{ padding: '10px 18px', background: 'var(--ink)', color: 'white', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap', opacity: waitlistStatus === 'loading' ? 0.6 : 1 }}
+                >
+                  {waitlistStatus === 'loading' ? 'Joining…' : 'Join waitlist'}
+                </button>
+              </div>
+              {waitlistStatus === 'error' && <p style={{ fontSize: 12, color: '#c0392b', marginTop: 6 }}>Something went wrong — try again.</p>}
+            </div>
+          )}
         </section>
 
         <div style={s.proof}>
