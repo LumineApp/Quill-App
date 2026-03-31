@@ -178,6 +178,9 @@ function ScoreDot({ n }) {
 
 export default function Home() {
   const [view, setView] = useState('landing') // landing | login | app
+  const [waitlistEmail, setWaitlistEmail] = useState('')
+const [waitlistStatus, setWaitlistStatus] = useState('idle')
+const [authMode, setAuthMode] = useState('signup')
   const [user, setUser] = useState(null)
   const [mode, setMode] = useState('brainstorm')
   const [messages, setMessages] = useState([])
@@ -496,16 +499,22 @@ export default function Home() {
         <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--paper-warm)' }}>
           <div style={s.loginCard}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 24 }}>{LOGO}<span style={s.logoName}>Quill</span></div>
-            <div style={s.loginTitle}>Find your story</div>
-            <div style={s.loginSub}>Create a free account to start your personal statement.</div>
+            <div style={s.loginTitle}>{authMode === 'signin' ? 'Welcome back' : 'Find your story'}</div>
+            <div style={s.loginSub}>{authMode === 'signin' ? 'Sign in to continue your essay.' : 'Create a free account to start your personal statement.'}</div>
             <button style={{ ...s.btnGoogle, marginBottom: 16, width: '100%' }} onClick={googleLogin}>{GOOGLE_ICON} Continue with Google</button>
             <div style={s.loginDivider}>
-              <span style={s.dividerLine}/><span style={{ fontSize: 12, color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>or sign up with email</span><span style={s.dividerLine}/>
+              <span style={s.dividerLine}/><span style={{ fontSize: 12, color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>{authMode === 'signin' ? 'or sign in with email' : 'or sign up with email'}</span><span style={s.dividerLine}/>
             </div>
-            <input style={s.loginInput} type="email" placeholder="Email address" value={email} onChange={e => setEmail(e.target.value)}/>
-            <input style={s.loginInput} type="password" placeholder="Create a password" value={password} onChange={e => setPassword(e.target.value)}/>
-            <button style={s.loginSubmit} onClick={() => emailLogin()}>Create free account</button>
-            <div style={s.loginFine}>Already have an account? <span style={{ color: 'var(--accent)', cursor: 'pointer' }} onClick={() => supabase.auth.signInWithPassword({ email, password }).then(() => { setView('app'); bootConv() })}>Sign in</span></div>
+            <input style={s.loginInput} type="email" placeholder="Email address" value={email} onChange={e => setEmail(e.target.value)} onKeyDown={e => e.key === 'Enter' && emailLogin()}/>
+            <input style={s.loginInput} type="password" placeholder={authMode === 'signin' ? 'Password' : 'Create a password'} value={password} onChange={e => setPassword(e.target.value)} onKeyDown={e => e.key === 'Enter' && emailLogin()}/>
+            <button style={s.loginSubmit} onClick={() => emailLogin()}>{authMode === 'signin' ? 'Sign in' : 'Create free account'}</button>
+            <div style={s.loginFine}>
+              {authMode === 'signin' ? (
+                <>Don't have an account? <span style={{ color: 'var(--accent)', cursor: 'pointer' }} onClick={() => setAuthMode('signup')}>Sign up</span></>
+              ) : (
+                <>Already have an account? <span style={{ color: 'var(--accent)', cursor: 'pointer' }} onClick={() => setAuthMode('signin')}>Sign in</span></>
+              )}
+            </div>
             <div style={{ ...s.loginFine, marginTop: 8 }}><span style={{ color: 'var(--accent)', cursor: 'pointer' }} onClick={() => setView('landing')}>← Back</span></div>
           </div>
         </div>
