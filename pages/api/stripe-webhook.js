@@ -2,10 +2,6 @@ import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-)
 
 export const config = { api: { bodyParser: false } }
 
@@ -34,26 +30,33 @@ export default async function handler(req, res) {
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object
     const userId = session.metadata?.user_id
-    const plan = session.metadata?.plan
     if (userId) {
-      await supabase
-        .from('profiles')
-        .upsert({ user_id: userId, plan: plan || 'basic', stripe_customer_id: session.customer, updated_at: new Date().toISOString() })
+      const supabase = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+      )
+      await supabase.from('profiles').upsert({
+        user_id: userId,
+        plan: 'basic',
+        stripe_customer_id: session.customer,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' })
     }
   }
 
   if (event.type === 'customer.subscription.deleted') {
     const sub = event.data.object
+    const supabase = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    )
     const { data: profile } = await supabase
       .from('profiles')
       .select('user_id')
       .eq('stripe_customer_id', sub.customer)
-      .single()
+      .maybeSingle()
     if (profile) {
-      await supabase
-        .from('profiles')
-        .update({ plan: 'free', updated_at: new Date().toISOString() })
-        .eq('user_id', profile.user_id)
+      await supabase.from('profiles').update({ plan: 'free', updated_at: new Date().toISOString() }).eq('user_id', profile.user_id)
     }
   }
 

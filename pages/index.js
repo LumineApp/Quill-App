@@ -165,9 +165,13 @@ export default function Home() {
   }
 
   function clearBrainstorm() {
-    // Keep the card saved but clear the conversation so they can start fresh
+    // Clear everything and start a truly fresh session
+    // essayId set to null so next message creates a NEW essay row
+    setEssayId(null)
+    setStoryCard(null)
+    setCardRevealed(false)
+    setTurns(0)
     setMessages([{ role: 'ai', text: "Forget the essay for a second. Tell me about a memory, a person, or an experience that has stuck with you — something that keeps coming back no matter how much time has passed. It doesn't have to be big." }])
-    setTurns(0); setCardRevealed(false)
   }
 
   function uploadSamples() {
