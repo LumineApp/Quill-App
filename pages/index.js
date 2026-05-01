@@ -389,11 +389,16 @@ export default function Home() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <div style={{ fontSize: 10, fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase', color: v.inkMuted, padding: '0 8px', marginBottom: 2 }}>Steps</div>
-            {STEPS.map(s => (
-              <button key={s.id} onClick={() => setStep(s.id)} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', borderRadius: 7, fontSize: 13, border: 'none', cursor: 'pointer', textAlign: 'left', width: '100%', background: step === s.id ? 'white' : 'none', color: step === s.id ? v.ink : v.inkSoft, fontWeight: step === s.id ? 500 : 300, boxShadow: step === s.id ? '0 1px 3px rgba(0,0,0,0.07)' : 'none' }}>
-                <span style={{ width: 6, height: 6, borderRadius: '50%', background: step === s.id ? v.accent : v.inkMuted, flexShrink: 0 }}/>{s.label}
-              </button>
-            ))}
+            {STEPS.map(s => {
+              const locked = !isPremium && s.id !== 'discover'
+              return (
+                <button key={s.id} onClick={() => { if (locked) { setShowPaywall(true) } else { setStep(s.id) } }} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', borderRadius: 7, fontSize: 13, border: 'none', cursor: 'pointer', textAlign: 'left', width: '100%', background: step === s.id ? 'white' : 'none', color: locked ? v.inkMuted : step === s.id ? v.ink : v.inkSoft, fontWeight: step === s.id ? 500 : 300, boxShadow: step === s.id ? '0 1px 3px rgba(0,0,0,0.07)' : 'none', opacity: locked ? 0.6 : 1 }}>
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: step === s.id ? v.accent : v.inkMuted, flexShrink: 0 }}/>
+                  {s.label}
+                  {locked && <span style={{ fontSize: 9, color: v.inkMuted, marginLeft: 'auto', letterSpacing: '0.05em' }}>🔒</span>}
+                </button>
+              )
+            })}
           </div>
 
           {/* Saved story cards */}
@@ -454,7 +459,7 @@ export default function Home() {
                   {cardRevealed && (
                     <button onClick={clearBrainstorm} style={{ fontSize: 12, fontWeight: 500, color: v.inkSoft, background: 'none', border: `1px solid ${v.rule}`, borderRadius: 7, padding: '7px 14px', cursor: 'pointer' }}>Clear & try another angle</button>
                   )}
-                  {storyCard && <button onClick={() => setStep('write')} style={{ fontSize: 13, fontWeight: 500, color: 'white', background: v.accent, border: 'none', borderRadius: 8, padding: '8px 16px', cursor: 'pointer' }}>Continue to Write →</button>}
+                  {storyCard && <button onClick={() => { if (!isPremium) { setShowPaywall(true) } else { setStep('write') } }} style={{ fontSize: 13, fontWeight: 500, color: 'white', background: isPremium ? v.accent : v.inkMuted, border: 'none', borderRadius: 8, padding: '8px 16px', cursor: 'pointer' }}>{isPremium ? 'Continue to Write →' : '🔒 Unlock to Write →'}</button>}
                 </div>
               </div>
               <div ref={convRef} style={{ flex: 1, padding: 28, display: 'flex', flexDirection: 'column', gap: 24, overflowY: 'auto' }}>
@@ -474,7 +479,7 @@ export default function Home() {
                             <div style={{ fontSize: 10, fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', color: v.accent, marginBottom: 8 }}>Possible openings</div>
                             {card.openings.map((o, j) => <div key={j} style={{ fontSize: 13, color: v.inkSoft, lineHeight: 1.65, marginBottom: 10, paddingLeft: 12, borderLeft: `2px solid ${v.accentBorder}`, fontFamily: 'Lora, serif', fontStyle: 'italic' }}>{o}</div>)}
                           </>)}
-                          <button onClick={() => setStep('write')} style={{ marginTop: 8, fontSize: 13, fontWeight: 500, color: 'white', background: v.accent, border: 'none', borderRadius: 8, padding: '9px 16px', cursor: 'pointer' }}>Use this story — start writing →</button>
+                          <button onClick={() => { if (!isPremium) { setShowPaywall(true) } else { setStep('write') } }} style={{ marginTop: 8, fontSize: 13, fontWeight: 500, color: 'white', background: isPremium ? v.accent : v.inkMuted, border: 'none', borderRadius: 8, padding: '9px 16px', cursor: 'pointer' }}>{isPremium ? 'Use this story — start writing →' : '🔒 Unlock to continue — $10/mo'}</button>
                         </div>
                       )}
                     </div>
